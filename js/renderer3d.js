@@ -32,8 +32,8 @@ export class Renderer3D {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x070b14);
 
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
+    const width = this.container.clientWidth || 800;
+    const height = this.container.clientHeight || 600;
 
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
     this.camera.position.set(0, 50, 180);
@@ -106,6 +106,7 @@ export class Renderer3D {
     if (!this.webglRenderer || !this.camera) return;
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
+    if (!width || !height) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.webglRenderer.setSize(width, height);
