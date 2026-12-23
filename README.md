@@ -2,6 +2,8 @@
 
 **Real-time 2D & 3D Computational Geometry and Spatial Decomposition Engine**
 
+**Live Demo:** [https://psrijan1610009-dot.github.io/hypermesh/](https://psrijan1610009-dot.github.io/hypermesh/)
+
 HyperMesh is an interactive browser-based visualizer and benchmark suite covering core computational geometry algorithms used in graphics, robotics, GIS, and competitive programming.
 
 ## Features
