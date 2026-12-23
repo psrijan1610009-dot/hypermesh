@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperMesh - Real-Time Computational Geometry & Spatial Decomposition Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D Quickhull -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
+
+  <!-- Top Navigation / Broadcast Header -->
+  <header class="border-b border-slate-800/80 bg-[#0c1222]/90 backdrop-blur-xl px-6 py-4 sticky top-0 z-50 shadow-2xl">
+    <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-4">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 flex items-center justify-center font-black text-2xl tracking-tighter shadow-lg shadow-cyan-500/25">
+          ⌬
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+              GEOMETRIC ACCELERATOR
+            </span>
+            <span class="text-xs text-slate-400 tracking-wider font-mono">ICPC SPATIAL KERNEL</span>
+          </div>
+          <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-2">
+            HYPER<span class="text-cyan-400">MESH</span>
+            <span class="text-xs text-slate-500 font-mono font-normal">v2.4-engine</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Algorithmic Telemetry Badge -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2 flex items-center gap-3">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Active Kernel</div>
+            <div id="algoTitle" class="text-xs font-bold text-slate-200 font-mono">Andrew's Monotone Chain</div>
+          </div>
+          <span id="algoComplexity" class="px-2 py-1 text-xs font-mono font-black rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            O(N log N)
+          </span>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2">
+          <div class="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Compute Latency</div>
+          <div id="telemetryTimer" class="text-sm font-black text-cyan-300 font-mono">0.0 µs</div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mode Selector Tab Navigation -->
+  <nav class="bg-[#090f1d] border-b border-slate-800/60 px-6 py-2 overflow-x-auto">
+    <div class="max-w-[1600px] mx-auto flex items-center gap-2">
+      <button data-mode="convex_hull_2d" class="tab-btn active px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>📐 2D Convex Hull</span>
+      </button>
+      <button data-mode="delaunay_voronoi" class="tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>🕸 Delaunay & Voronoi Dual</span>
+      </button>
+      <button data-mode="fortune_sweep" class="tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>⚡ Fortune's Sweep-Line</span>
+      </button>
+      <button data-mode="quickhull_3d" class="tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>🧊 3D Quickhull Polyhedron</span>
+      </button>
+      <button data-mode="minkowski_sum" class="tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>🤖 Minkowski Sum & C-Space</span>
+      </button>
+      <button data-mode="kdtree_spatial" class="tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-400 border border-transparent hover:text-slate-200 transition-all flex items-center gap-2">
+        <span>🎯 KD-Tree Spatial Search</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Viewport + Sidebar Grid -->
+  <main class="max-w-[1600px] w-full mx-auto p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+
+    <!-- Viewport Container (3 cols) -->
+    <div class="lg:col-span-3 glass-panel rounded-2xl overflow-hidden border border-slate-800 relative flex flex-col shadow-2xl h-[720px]">
+
+      <!-- On-Canvas Header Bar -->
+      <div class="absolute top-4 left-4 right-4 z-20 flex flex-wrap justify-between items-center gap-3 pointer-events-none">
+        
+        <!-- Point Presets -->
+        <div class="flex items-center gap-2 pointer-events-auto bg-[#0d1424]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 shadow-xl">
+          <span class="text-[10px] font-mono text-slate-400 uppercase px-2 font-bold">Presets:</span>
+          <button id="btnPresetRandom25" class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
+            25 Pts
+          </button>
+          <button id="btnPresetRandom100" class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
+            100 Pts
+          </button>
+          <button id="btnPresetCircle" class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
+            Circle
+          </button>
+          <button id="btnPresetClusters" class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all">
+            Clusters
+          </button>
+          <button id="btnClear" class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 transition-all">
+            Clear
+          </button>
+        </div>
+
+        <!-- Dynamic Context Indicator -->
+        <div id="collisionAlert" class="hidden pointer-events-auto">
+          <!-- Dynamically set by Minkowski sum -->
+        </div>
+
+      </div>
+
+      <!-- 2D Canvas Viewport -->
+      <canvas id="viewport2d" class="w-full h-full cursor-crosshair flex-1"></canvas>
+
+      <!-- 3D Three.js Viewport (Initially Hidden) -->
+      <div id="viewport3d" class="w-full h-full hidden flex-1 relative cursor-grab active:cursor-grabbing"></div>
+
+      <!-- Bottom Playback / Scrubbing Bar -->
+      <div class="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap justify-between items-center gap-3 pointer-events-none">
+
+        <!-- Step-by-Step Playback Controls (Convex Hull 2D) -->
+        <div id="playbackControls" class="pointer-events-auto flex items-center gap-2 bg-[#0d1424]/90 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-800 shadow-xl">
+          <button id="btnPlay" class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-black font-extrabold text-xs font-mono rounded-lg transition-all shadow-lg shadow-cyan-600/30">
+            ▶ Play
+          </button>
+          <button id="btnStep" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs font-mono rounded-lg transition-all">
+            ⏭ Step
+          </button>
+          <button id="btnReset" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs font-mono rounded-lg transition-all">
+            ↺ Reset
+          </button>
+          <div class="h-4 w-[1px] bg-slate-700 mx-1"></div>
+          <span class="text-[10px] font-mono text-slate-400">Speed:</span>
+          <input id="speedSlider" type="range" min="50" max="350" value="250" class="w-20 cursor-pointer" />
+        </div>
+
+        <!-- Fortune Sweep Scrubber -->
+        <div id="sweepControls" class="hidden pointer-events-auto flex items-center gap-3 bg-[#0d1424]/90 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-800 shadow-xl">
+          <span class="text-xs font-mono text-amber-400 font-bold">⚡ Sweep-Line Y:</span>
+          <input id="sweepScrubber" type="range" min="0" max="800" value="200" class="w-56 cursor-pointer" />
+        </div>
+
+        <!-- Live Interaction Hints -->
+        <div class="pointer-events-auto bg-[#0d1424]/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-400">
+          🖱️ <span class="text-slate-300">Click</span> to add point • <span class="text-slate-300">Drag</span> to move • <span class="text-slate-300">Wheel</span> to zoom
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Telemetry & Math Insight Sidebar (1 col) -->
+    <div class="space-y-6">
+
+      <!-- Dynamic Live Statistics -->
+      <div class="glass-panel rounded-2xl p-5 border border-slate-800 shadow-xl">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mb-3 flex items-center justify-between">
+          <span>📊 Geometric Telemetry</span>
+          <span class="text-[10px] text-cyan-400">Real-time</span>
+        </h3>
+        <div id="statBadges" class="flex flex-wrap gap-2">
+          <!-- Dynamically populated stat badges -->
+        </div>
+      </div>
+
+      <!-- Algorithmic Theory & Math Card -->
+      <div class="glass-panel rounded-2xl p-5 border border-slate-800 shadow-xl space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center justify-between">
+          <span>🧠 Algorithmic Foundation</span>
+        </h3>
+        
+        <p id="algoDesc" class="text-xs text-slate-300 leading-relaxed font-mono">
+          Constructs upper and lower convex hulls via cross-product orientation tests.
+        </p>
+
+        <!-- Math Formulas Card -->
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs font-mono">
+          <div class="text-[11px] text-indigo-400 font-bold uppercase">Mathematical Core:</div>
+          <div class="text-slate-300 leading-relaxed">
+            • <strong>Orientation Turn Test:</strong><br />
+            <span class="text-cyan-300">Cross(A, B, C) = (B<sub>x</sub> - A<sub>x</sub>)(C<sub>y</sub> - A<sub>y</sub>) - (B<sub>y</sub> - A<sub>y</sub>)(C<sub>x</sub> - A<sub>x</sub>)</span>
+          </div>
+          <div class="text-slate-300 leading-relaxed">
+            • <strong>Euler Characteristic:</strong><br />
+            <span class="text-cyan-300">V - E + F = 2</span> (Verified on 3D Hull)
+          </div>
+          <div class="text-slate-300 leading-relaxed">
+            • <strong>Minkowski Sum:</strong><br />
+            <span class="text-cyan-300">A ⊕ B = { a + b | a ∈ A, b ∈ B }</span>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-500 font-mono">
+          Engineered for ICPC World Finals level computational geometry benchmarks.
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts Card -->
+      <div class="glass-panel rounded-2xl p-4 border border-slate-800 text-xs font-mono text-slate-400 space-y-2">
+        <div class="text-slate-300 font-bold">⌨️ Keyboard / Viewport Controls:</div>
+        <div>• <strong>Left Click</strong>: Place site vertex</div>
+        <div>• <strong>Mouse Drag</strong>: Translate existing vertex</div>
+        <div>• <strong>Mouse Wheel</strong>: Continuous camera zoom</div>
+        <div>• <strong>3D Orbit</strong>: Drag on 3D view to rotate polyhedron</div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
