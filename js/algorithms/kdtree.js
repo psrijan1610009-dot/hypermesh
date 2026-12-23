@@ -63,7 +63,7 @@ export class KDTree2D {
       visitedCount++;
       visitedNodes.push(node);
 
-      const d = target.distanceTo(node.point);
+      const d = Math.hypot(target.x - node.point.x, target.y - node.point.y);
       if (d < bestDist) {
         bestDist = d;
         best = node.point;
