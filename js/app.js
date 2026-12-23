@@ -135,6 +135,13 @@ class HyperMeshApp {
     document.getElementById('viewport2d').classList.toggle('hidden', is3D);
     document.getElementById('viewport3d').classList.toggle('hidden', !is3D);
 
+    if (is3D) {
+      this.renderer3d.onResize();
+      requestAnimationFrame(() => this.renderer3d.onResize());
+    } else {
+      this.renderer2d.resize();
+    }
+
     // Show/hide relevant control bars
     const playbackControls = document.getElementById('playbackControls');
     const sweepControls = document.getElementById('sweepControls');
