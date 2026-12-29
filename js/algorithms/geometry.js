@@ -37,10 +37,16 @@ export function crossProduct(o, a, b) {
  * Returns array of Point2D in Counter-Clockwise order.
  */
 export function computeConvexHull2D(points) {
-  if (points.length <= 2) return [...points];
+  const unique = [];
+  for (const p of points) {
+    if (!unique.some((q) => q.x === p.x && q.y === p.y)) {
+      unique.push(p);
+    }
+  }
+  if (unique.length <= 2) return unique;
 
   // Sort by x, then y
-  const pts = [...points].sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+  const pts = unique.sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
 
   // Lower hull
   const lower = [];
@@ -70,12 +76,18 @@ export function computeConvexHull2D(points) {
  * Step-by-step generator for Convex Hull visual playback
  */
 export function* generateConvexHullSteps(points) {
-  if (points.length <= 2) {
-    yield { type: 'complete', hull: [...points], currentPoint: null, candidateSegment: null };
+  const unique = [];
+  for (const p of points) {
+    if (!unique.some((q) => q.x === p.x && q.y === p.y)) {
+      unique.push(p);
+    }
+  }
+  if (unique.length <= 2) {
+    yield { type: 'complete', hull: unique, currentPoint: null, candidateSegment: null };
     return;
   }
 
-  const pts = [...points].sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+  const pts = unique.sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
   const lower = [];
 
   yield { type: 'info', message: 'Sorted points by X-coordinate. Constructing lower hull...' };
@@ -157,6 +169,7 @@ export function computePolygonArea(polygon) {
 export function computePolygonPerimeter(polygon) {
   const n = polygon.length;
   if (n < 2) return 0;
+  if (n === 2) return polygon[0].distanceTo(polygon[1]);
   let perimeter = 0;
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;

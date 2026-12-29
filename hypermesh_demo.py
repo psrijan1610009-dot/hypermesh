@@ -41,6 +41,10 @@ def polygon_area(hull):
     return abs(area) / 2.0
 
 def polygon_perimeter(hull):
+    if len(hull) < 2:
+        return 0.0
+    if len(hull) == 2:
+        return math.hypot(hull[1][0] - hull[0][0], hull[1][1] - hull[0][1])
     perim = 0.0
     for i in range(len(hull)):
         p1 = hull[i]
@@ -49,17 +53,22 @@ def polygon_perimeter(hull):
     return perim
 
 def render_ascii_grid(points, hull, width=45, height=18):
+    if not points:
+        print("(no points to render)\n")
+        return
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
-    
+    span_x = max_x - min_x
+    span_y = max_y - min_y
+
     grid = [[' ' for _ in range(width)] for _ in range(height)]
     hull_set = set(hull)
 
     def to_grid(x, y):
-        gx = int((x - min_x) / (max_x - min_x) * (width - 1))
-        gy = int((y - min_y) / (max_y - min_y) * (height - 1))
+        gx = width // 2 if span_x == 0 else int((x - min_x) / span_x * (width - 1))
+        gy = height // 2 if span_y == 0 else int((y - min_y) / span_y * (height - 1))
         return gx, height - 1 - gy
 
     # Draw interior points

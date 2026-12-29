@@ -1,5 +1,5 @@
 /**
- * HyperMesh - 2D / 3D KD-Tree Spatial Decomposition Engine
+ * HyperMesh - 2D KD-Tree Spatial Decomposition Engine
  * Space partitioning with alternating hyperplane splits, sub-millisecond
  * Nearest Neighbor queries, and branch-and-bound visual pruning metrics.
  */
